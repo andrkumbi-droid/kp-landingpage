@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kp-wallpanel.com/sitemap.xml
