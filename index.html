@@ -921,6 +921,7 @@
     }
     .prod-tag.pvc { background: var(--gold); color: var(--black); }
     .prod-tag.wpc { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+    .prod-tag.asa { background: #C2410C; color: #fff; }
 
     .prod-code {
       font-family: 'Kanit', sans-serif; font-weight: 700;
@@ -1194,6 +1195,7 @@
       <button class="pf-btn active" data-filter="all" data-en="All (21)" data-th="ทั้งหมด (21)">All (21)</button>
       <button class="pf-btn" data-filter="pvc" data-en="PVC Panels (4)" data-th="แผ่น PVC (4)">PVC Panels (4)</button>
       <button class="pf-btn" data-filter="wpc" data-en="WPC Panels (17)" data-th="แผ่น WPC (17)">WPC Panels (17)</button>
+      <button class="pf-btn" data-filter="asa" data-en="ASA Outdoor (6)" data-th="ASA ภายนอก (6)">ASA Outdoor (6)</button>
     </div>
   </div>
 
@@ -1898,12 +1900,12 @@ anim();
     });
   } catch(e){}
   var db = firebase.database();
-  var LBL = { all:{en:'All',th:'ทั้งหมด'}, pvc:{en:'PVC Panels',th:'แผ่น PVC'}, wpc:{en:'WPC Panels',th:'แผ่น WPC'} };
+  var LBL = { all:{en:'All',th:'ทั้งหมด'}, pvc:{en:'PVC Panels',th:'แผ่น PVC'}, wpc:{en:'WPC Panels',th:'แผ่น WPC'}, asa:{en:'ASA Outdoor',th:'ASA ภายนอก'} };
   var IMG_BASE = 'https://andrkumbi-droid.github.io/kp-wallpanel/img/products/';
   var soldOut = {}, catalog = {}, webCatalog = {};
   function codeOf(card){ var e=card.querySelector('.prod-code'); return e?e.textContent.trim().toUpperCase():''; }
   function curLang(){ return document.documentElement.lang === 'th' ? 'th' : 'en'; }
-  function specTH(t){ return String(t).replace(/(\d)\s*cm\b/gi,'$1 ซม.').replace(/(\d+)[\s-]*grooves?\b/gi,'$1 ร่อง').replace(/\bflat\b/gi,'เรียบ'); }
+  function specTH(t){ return String(t).replace(/\boutdoor\b/gi,'ภายนอก').replace(/(\d)\s*cm\b/gi,'$1 ซม.').replace(/(\d+)[\s-]*grooves?\b/gi,'$1 ร่อง').replace(/\bflat\b/gi,'เรียบ'); }
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function activeFilter(){ var b=document.querySelector('.pf-btn.active'); return b?b.dataset.filter:'all'; }
   function renderCatalog(){
@@ -1919,9 +1921,9 @@ anim();
     var src = {}; Object.keys(webCatalog).forEach(function(k){ src[k]=webCatalog[k]; }); Object.keys(catalog).forEach(function(k){ src[k]=catalog[k]; });
     Object.keys(src).forEach(function(k){
       var p = src[k]; if(!p || !p.code) return;
-      var mat = (p.mat||'').toUpperCase(); if(mat!=='WPC' && mat!=='PVC') return; // website shows panels only
+      var mat = (p.mat||'').toUpperCase(); if(mat!=='WPC' && mat!=='PVC' && mat!=='ASA') return; // website shows panels only
       if(have[p.code.toUpperCase()]) return;
-      var type = mat==='PVC' ? 'pvc' : 'wpc';
+      var type = mat==='PVC' ? 'pvc' : (mat==='ASA' ? 'asa' : 'wpc');
       var spec = p.spec || (p.w ? (p.w+' cm') : '');
       var th = curLang() === 'th';
       var card = document.createElement('div');
@@ -1942,7 +1944,7 @@ anim();
     // Firebase cards are appended at the end, so re-group: all WPC first, then
     // all PVC, each block sorted by code — same order as the POS product grid.
     var ordered = [];
-    ['wpc','pvc'].forEach(function(t){
+    ['wpc','pvc','asa'].forEach(function(t){
       var block = [];
       grid.querySelectorAll('.prod-card[data-type="'+t+'"]').forEach(function(c){ block.push(c); });
       block.sort(function(a,b){ return codeOf(a).localeCompare(codeOf(b)); });
@@ -1965,7 +1967,7 @@ anim();
       img.onerror = function(){ if(this.dataset.fallback){ this.onerror=null; this.src=this.dataset.fallback; } };
       img.src = want;
     });
-    var cnt = {all:0,pvc:0,wpc:0};
+    var cnt = {all:0,pvc:0,wpc:0,asa:0};
     cards.forEach(function(card){
       var out = !!soldOut[codeOf(card)];
       card.dataset.soldout = out ? '1' : '';
